@@ -1,1 +1,82 @@
 
+-- VYNEX HUB
+-- Safe Roblox Studio interface starter
+-- Use as a LocalScript in StarterPlayerScripts.
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "VYNEX_HUB"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(430, 290)
+main.Position = UDim2.new(0.5, -215, 0.5, -145)
+main.BackgroundColor3 = Color3.fromRGB(13, 15, 27)
+main.BorderSizePixel = 0
+main.Parent = gui
+
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 16)
+
+local outline = Instance.new("UIStroke")
+outline.Color = Color3.fromRGB(135, 85, 255)
+outline.Thickness = 2
+outline.Parent = main
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -60, 0, 55)
+title.Position = UDim2.fromOffset(18, 0)
+title.BackgroundTransparency = 1
+title.Text = "VYNEX HUB"
+title.TextColor3 = Color3.fromRGB(220, 205, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 25
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = main
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(36, 36)
+close.Position = UDim2.new(1, -48, 0, 10)
+close.Text = "X"
+close.TextSize = 18
+close.TextColor3 = Color3.new(1, 1, 1)
+close.BackgroundColor3 = Color3.fromRGB(45, 35, 65)
+close.Parent = main
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 9)
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+local tabs = {"Dashboard", "Progress", "Settings"}
+
+for i, name in ipairs(tabs) do
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0, 120, 0, 42)
+    button.Position = UDim2.fromOffset(15, 65 + (i - 1) * 50)
+    button.Text = name
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.Font = Enum.Font.GothamSemibold
+    button.TextSize = 14
+    button.BackgroundColor3 = Color3.fromRGB(39, 32, 65)
+    button.Parent = main
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+
+    button.MouseButton1Click:Connect(function()
+        print("VYNEX HUB selected:", name)
+    end)
+end
+
+local welcome = Instance.new("TextLabel")
+welcome.Size = UDim2.new(1, -165, 0, 150)
+welcome.Position = UDim2.fromOffset(150, 75)
+welcome.BackgroundTransparency = 1
+welcome.Text = "Welcome to VYNEX HUB!\n\nYour hub interface is ready."
+welcome.TextColor3 = Color3.fromRGB(220, 220, 235)
+welcome.Font = Enum.Font.Gotham
+welcome.TextSize = 17
+welcome.TextWrapped = true
+welcome.Parent = main
