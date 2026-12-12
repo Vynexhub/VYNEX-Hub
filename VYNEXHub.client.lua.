@@ -1,82 +1,713 @@
 
--- VYNEX HUB
--- Safe Roblox Studio interface starter
--- Use as a LocalScript in StarterPlayerScripts.
+--==================================================
+--                 VYNEX HUB V3
+--          Roblox Studio LocalScript
+--==================================================
 
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
+-- REMOVE OLD VERSION
+local old = playerGui:FindFirstChild("VYNEX_HUB")
+if old then old:Destroy() end
+
+--==================================================
+-- DATA
+--==================================================
+
+local tabs = {
+    "Main", "Auto Farm", "PVP", "Player Hunter",
+    "ESP", "Materials", "Auto Stats", "Teleport",
+    "Boss Finder", "Chest Finder", "Auto Quest",
+    "Sea Events", "Race Switcher", "Buy", "MISC",
+    "Settings"
+}
+
+local materials = {
+    "Dragon Scale", "Demonic Wisp", "Mystic Droplet",
+    "Vampire Fang", "Conjured Cocoa", "Mini Tusk",
+    "Fish Tail", "Gunpowder", "Radioactive Material",
+    "Azure Ember", "Bones", "Leather"
+}
+
+local races = {
+    "Human", "Shark", "Angel", "Rabbit", "Ghoul", "Cyborg"
+}
+
+local events = {
+    "Prehistoric Island", "Kitsune Shrine", "Sea Beast",
+    "Mirage Island", "Terrorshark", "Leviathan", "Ship Raid"
+}
+
+local bosses = {
+    "Cake Prince", "Dough King",
+    "Tyrant of the Skies", "Rip Indra"
+}
+
+local fightingStyles = {
+    "Superhuman", "Death Step", "Sharkman Karate",
+    "Electric Claw", "Dragon Talon", "Godhuman",
+    "Sanguine Art"
+}
+
+local materialCounts = {}
+local eventStates = {}
+local espStates = {
+    Player = false,
+    Fruit = false,
+    Berry = false,
+    Island = false
+}
+
+local raceProgress = {
+    V3 = false,
+    V4 = false
+}
+
+local bossStates = {}
+local styleStates = {}
+local selectedRace = "Human"
+local boatSpeed = 250
+local currentFormat = "PC Classic"
+local currentTheme = "Purple"
+
+for _, name in ipairs(materials) do
+    materialCounts[name] = 0
+end
+
+for _, name in ipairs(events) do
+    eventStates[name] = false
+end
+
+for _, name in ipairs(bosses) do
+    bossStates[name] = false
+end
+
+for _, name in ipairs(fightingStyles) do
+    styleStates[name] = false
+end
+
+--==================================================
+-- COLORS
+--==================================================
+
+local themes = {
+    Purple = Color3.fromRGB(145, 85, 255),
+    Blue = Color3.fromRGB(65, 135, 255),
+    Green = Color3.fromRGB(55, 190, 125),
+    Red = Color3.fromRGB(230, 75, 85),
+    Gold = Color3.fromRGB(220, 170, 55)
+}
+
+local dark = Color3.fromRGB(13, 15, 27)
+local panelColor = Color3.fromRGB(23, 25, 42)
+local white = Color3.fromRGB(238, 235, 248)
+local accent = themes.Purple
+
+--==================================================
+-- GUI CREATION
+--==================================================
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "VYNEX_HUB"
 gui.ResetOnSpawn = false
+gui.DisplayOrder = 10
 gui.Parent = playerGui
 
 local main = Instance.new("Frame")
-main.Size = UDim2.fromOffset(430, 290)
-main.Position = UDim2.new(0.5, -215, 0.5, -145)
-main.BackgroundColor3 = Color3.fromRGB(13, 15, 27)
+main.Name = "MainWindow"
+main.Size = UDim2.new(0.85, 0, 0.75, 0)
+main.Position = UDim2.new(0.075, 0, 0.12, 0)
+main.BackgroundColor3 = dark
 main.BorderSizePixel = 0
 main.Parent = gui
 
-Instance.new("UICorner", main).CornerRadius = UDim.new(0, 16)
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 14)
 
 local outline = Instance.new("UIStroke")
-outline.Color = Color3.fromRGB(135, 85, 255)
+outline.Color = accent
 outline.Thickness = 2
 outline.Parent = main
 
+--==================================================
+-- HEADER
+--==================================================
+
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 48)
+header.BackgroundColor3 = panelColor
+header.BorderSizePixel = 0
+header.Parent = main
+
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -60, 0, 55)
-title.Position = UDim2.fromOffset(18, 0)
+title.Size = UDim2.new(1, -100, 1, 0)
+title.Position = UDim2.fromOffset(14, 0)
 title.BackgroundTransparency = 1
 title.Text = "VYNEX HUB"
-title.TextColor3 = Color3.fromRGB(220, 205, 255)
+title.TextColor3 = white
 title.Font = Enum.Font.GothamBold
-title.TextSize = 25
+title.TextSize = 21
 title.TextXAlignment = Enum.TextXAlignment.Left
-title.Parent = main
+title.Parent = header
 
-local close = Instance.new("TextButton")
-close.Size = UDim2.fromOffset(36, 36)
-close.Position = UDim2.new(1, -48, 0, 10)
-close.Text = "X"
-close.TextSize = 18
-close.TextColor3 = Color3.new(1, 1, 1)
-close.BackgroundColor3 = Color3.fromRGB(45, 35, 65)
-close.Parent = main
-Instance.new("UICorner", close).CornerRadius = UDim.new(0, 9)
-
-close.MouseButton1Click:Connect(function()
-    gui:Destroy()
-end)
-
-local tabs = {"Dashboard", "Progress", "Settings"}
-
-for i, name in ipairs(tabs) do
+local function headerButton(text, x)
     local button = Instance.new("TextButton")
-    button.Size = UDim2.new(0, 120, 0, 42)
-    button.Position = UDim2.fromOffset(15, 65 + (i - 1) * 50)
-    button.Text = name
-    button.TextColor3 = Color3.new(1, 1, 1)
-    button.Font = Enum.Font.GothamSemibold
-    button.TextSize = 14
-    button.BackgroundColor3 = Color3.fromRGB(39, 32, 65)
-    button.Parent = main
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+    button.Size = UDim2.fromOffset(35, 34)
+    button.Position = UDim2.new(1, x, 0, 7)
+    button.Text = text
+    button.TextColor3 = white
+    button.BackgroundColor3 = dark
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 16
+    button.Parent = header
 
-    button.MouseButton1Click:Connect(function()
-        print("VYNEX HUB selected:", name)
+    Instance.new("UICorner", button).CornerRadius =
+        UDim.new(0, 7)
+
+    return button
+end
+
+local minimizeButton = headerButton("_", -82)
+local closeButton = headerButton("X", -42)
+
+--==================================================
+-- SIDEBAR
+--==================================================
+
+local sidebar = Instance.new("ScrollingFrame")
+sidebar.Name = "Navigation"
+sidebar.Size = UDim2.new(0, 145, 1, -58)
+sidebar.Position = UDim2.fromOffset(8, 54)
+sidebar.BackgroundColor3 = panelColor
+sidebar.BorderSizePixel = 0
+sidebar.ScrollBarThickness = 3
+sidebar.AutomaticCanvasSize = Enum.AutomaticSize.Y
+sidebar.CanvasSize = UDim2.new()
+sidebar.Parent = main
+
+Instance.new("UICorner", sidebar).CornerRadius =
+    UDim.new(0, 9)
+
+local navLayout = Instance.new("UIListLayout")
+navLayout.Padding = UDim.new(0, 6)
+navLayout.SortOrder = Enum.SortOrder.LayoutOrder
+navLayout.Parent = sidebar
+
+local navPadding = Instance.new("UIPadding")
+navPadding.PaddingTop = UDim.new(0, 8)
+navPadding.PaddingLeft = UDim.new(0, 7)
+navPadding.PaddingRight = UDim.new(0, 7)
+navPadding.Parent = sidebar
+
+--==================================================
+-- CONTENT AREA
+--==================================================
+
+local content = Instance.new("Frame")
+content.Name = "Content"
+content.Position = UDim2.fromOffset(162, 54)
+content.Size = UDim2.new(1, -170, 1, -62)
+content.BackgroundColor3 = panelColor
+content.BorderSizePixel = 0
+content.Parent = main
+
+Instance.new("UICorner", content).CornerRadius =
+    UDim.new(0, 9)
+
+local pageTitle = Instance.new("TextLabel")
+pageTitle.Size = UDim2.new(1, -20, 0, 42)
+pageTitle.Position = UDim2.fromOffset(12, 5)
+pageTitle.BackgroundTransparency = 1
+pageTitle.Text = "MAIN"
+pageTitle.TextColor3 = accent
+pageTitle.Font = Enum.Font.GothamBold
+pageTitle.TextSize = 21
+pageTitle.TextXAlignment = Enum.TextXAlignment.Left
+pageTitle.Parent = content
+
+local description = Instance.new("TextLabel")
+description.Size = UDim2.new(1, -25, 0, 38)
+description.Position = UDim2.fromOffset(12, 45)
+description.BackgroundTransparency = 1
+description.Text = "Welcome to VYNEX HUB."
+description.TextColor3 = white
+description.Font = Enum.Font.Gotham
+description.TextSize = 12
+description.TextWrapped = true
+description.TextXAlignment = Enum.TextXAlignment.Left
+description.Parent = content
+
+local pageArea = Instance.new("ScrollingFrame")
+pageArea.Position = UDim2.fromOffset(8, 88)
+pageArea.Size = UDim2.new(1, -16, 1, -96)
+pageArea.BackgroundTransparency = 1
+pageArea.BorderSizePixel = 0
+pageArea.ScrollBarThickness = 3
+pageArea.AutomaticCanvasSize = Enum.AutomaticSize.Y
+pageArea.CanvasSize = UDim2.new()
+pageArea.Parent = content
+
+local pageLayout = Instance.new("UIListLayout")
+pageLayout.Padding = UDim.new(0, 7)
+pageLayout.SortOrder = Enum.SortOrder.LayoutOrder
+pageLayout.Parent = pageArea
+
+local pagePadding = Instance.new("UIPadding")
+pagePadding.PaddingBottom = UDim.new(0, 12)
+pagePadding.PaddingTop = UDim.new(0, 3)
+pagePadding.Parent = pageArea
+
+--==================================================
+-- UI HELPERS
+--==================================================
+
+local function clearPage()
+    for _, child in ipairs(pageArea:GetChildren()) do
+        if child:IsA("GuiObject")
+            and child ~= pageLayout
+            and child ~= pagePadding then
+            child:Destroy()
+        end
+    end
+end
+
+local function addLabel(text)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -8, 0, 38)
+    label.BackgroundColor3 = dark
+    label.Text = "  " .. text
+    label.TextColor3 = white
+    label.Font = Enum.Font.Gotham
+    label.TextSize = 12
+    label.TextWrapped = true
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = pageArea
+
+    Instance.new("UICorner", label).CornerRadius =
+        UDim.new(0, 7)
+
+    return label
+end
+
+local function addButton(text, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -8, 0, 40)
+    button.BackgroundColor3 = dark
+    button.Text = text
+    button.TextColor3 = white
+    button.Font = Enum.Font.GothamSemibold
+    button.TextSize = 12
+    button.TextWrapped = true
+    button.Parent = pageArea
+
+    Instance.new("UICorner", button).CornerRadius =
+        UDim.new(0, 7)
+
+    button.MouseButton1Click:Connect(callback)
+
+    return button
+end
+
+local function addToggle(text, stateTable, key)
+    local button
+
+    local function update()
+        local enabled = stateTable[key]
+        button.Text = text .. (enabled and "   [ON]" or "   [OFF]")
+        button.BackgroundColor3 = enabled
+            and accent or dark
+    end
+
+    button = addButton("", function()
+        stateTable[key] = not stateTable[key]
+        update()
+    end)
+
+    update()
+    return button
+end
+
+--==================================================
+-- MATERIAL TRACKER
+--==================================================
+
+local function addMaterialCounter(name)
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, -8, 0, 42)
+    row.BackgroundColor3 = dark
+    row.Parent = pageArea
+
+    Instance.new("UICorner", row).CornerRadius =
+        UDim.new(0, 7)
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -100, 1, 0)
+    label.Position = UDim2.fromOffset(7, 0)
+    label.BackgroundTransparency = 1
+    label.Text = name .. ": " .. materialCounts[name]
+    label.TextColor3 = white
+    label.TextSize = 11
+    label.Font = Enum.Font.Gotham
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = row
+
+    local function update()
+        label.Text = name .. ": " .. materialCounts[name]
+    end
+
+    local minus = Instance.new("TextButton")
+    minus.Size = UDim2.fromOffset(30, 30)
+    minus.Position = UDim2.new(1, -68, 0.5, -15)
+    minus.Text = "-"
+    minus.BackgroundColor3 = panelColor
+    minus.TextColor3 = white
+    minus.Parent = row
+
+    local plus = Instance.new("TextButton")
+    plus.Size = UDim2.fromOffset(30, 30)
+    plus.Position = UDim2.new(1, -34, 0.5, -15)
+    plus.Text = "+"
+    plus.BackgroundColor3 = accent
+    plus.TextColor3 = white
+    plus.Parent = row
+
+    minus.MouseButton1Click:Connect(function()
+        materialCounts[name] = math.max(
+            0, materialCounts[name] - 1
+        )
+        update()
+    end)
+
+    plus.MouseButton1Click:Connect(function()
+        materialCounts[name] = materialCounts[name] + 1
+        update()
     end)
 end
 
-local welcome = Instance.new("TextLabel")
-welcome.Size = UDim2.new(1, -165, 0, 150)
-welcome.Position = UDim2.fromOffset(150, 75)
-welcome.BackgroundTransparency = 1
-welcome.Text = "Welcome to VYNEX HUB!\n\nYour hub interface is ready."
-welcome.TextColor3 = Color3.fromRGB(220, 220, 235)
-welcome.Font = Enum.Font.Gotham
-welcome.TextSize = 17
-welcome.TextWrapped = true
-welcome.Parent = main
+--==================================================
+-- FORMAT SETTINGS
+--==================================================
+
+local function setFormat(format)
+    currentFormat = format
+
+    if format == "PC Classic" then
+        main.Size = UDim2.new(0.85, 0, 0.75, 0)
+        main.Position = UDim2.new(0.075, 0, 0.12, 0)
+        sidebar.Size = UDim2.new(0, 145, 1, -58)
+        content.Position = UDim2.fromOffset(162, 54)
+        content.Size = UDim2.new(1, -170, 1, -62)
+
+    elseif format == "Mobile" then
+        main.Size = UDim2.new(0.97, 0, 0.82, 0)
+        main.Position = UDim2.new(0.015, 0, 0.09, 0)
+        sidebar.Size = UDim2.new(0, 105, 1, -58)
+        content.Position = UDim2.fromOffset(120, 54)
+        content.Size = UDim2.new(1, -128, 1, -62)
+
+    elseif format == "PC Wide" then
+        main.Size = UDim2.new(0.96, 0, 0.82, 0)
+        main.Position = UDim2.new(0.02, 0, 0.09, 0)
+        sidebar.Size = UDim2.new(0, 170, 1, -58)
+        content.Position = UDim2.fromOffset(187, 54)
+        content.Size = UDim2.new(1, -195, 1, -62)
+    end
+end
+
+--==================================================
+-- PAGE DESCRIPTIONS
+--==================================================
+
+local descriptions = {
+    Main = "Welcome to VYNEX HUB.",
+    ["Auto Farm"] = "Farm progress tracker.",
+    PVP = "PVP statistics and session notes.",
+    ["Player Hunter"] = "Player information and notes.",
+    ESP = "Visual display preferences.",
+    Materials = "Track your material collection.",
+    ["Auto Stats"] = "Plan your stat distribution.",
+    Teleport = "Island and server reference.",
+    ["Boss Finder"] = "Track boss encounters.",
+    ["Chest Finder"] = "Track chest collection.",
+    ["Auto Quest"] = "Track quest objectives.",
+    ["Sea Events"] = "Track sea event progress.",
+    ["Race Switcher"] = "Race and trial progress.",
+    Buy = "Track fighting style unlocks.",
+    MISC = "Additional interface options.",
+    Settings = "Customize VYNEX HUB."
+}
+
+local openTab
+
+--==================================================
+-- PAGE CONTENT
+--==================================================
+
+openTab = function(name)
+    pageTitle.Text = string.upper(name)
+    description.Text = descriptions[name] or ""
+    clearPage()
+
+    if name == "Main" then
+        local total = 0
+        local eventTotal = 0
+
+        for _, amount in pairs(materialCounts) do
+            total = total + amount
+        end
+
+        for _, active in pairs(eventStates) do
+            if active then
+                eventTotal = eventTotal + 1
+            end
+        end
+
+        addLabel("VYNEX HUB DASHBOARD")
+        addLabel("Selected Race: " .. selectedRace)
+        addLabel("Materials Collected: " .. total)
+        addLabel("Tracked Sea Events: " .. eventTotal .. "/7")
+        addLabel("Race V3: " ..
+            (raceProgress.V3 and "Complete" or "Incomplete"))
+        addLabel("Race V4: " ..
+            (raceProgress.V4 and "Complete" or "Incomplete"))
+        addLabel("Current Format: " .. currentFormat)
+
+        addButton("Refresh Dashboard", function()
+            openTab("Main")
+        end)
+
+    elseif name == "Materials" then
+        local total = 0
+
+        for _, amount in pairs(materialCounts) do
+            total = total + amount
+        end
+
+        addLabel("TOTAL MATERIALS: " .. total)
+        addLabel("Use + and - to update your counts.")
+
+        for _, material in ipairs(materials) do
+            addMaterialCounter(material)
+        end
+
+    elseif name == "Race Switcher" then
+        addLabel("SELECT YOUR RACE")
+
+        for _, race in ipairs(races) do
+            local button = addButton(
+                race .. (selectedRace == race and " [SELECTED]" or ""),
+                function()
+                    selectedRace = race
+                    openTab("Race Switcher")
+                end
+            )
+
+            if selectedRace == race then
+                button.BackgroundColor3 = accent
+            end
+        end
+
+        addLabel("RACE PROGRESS")
+        addToggle("V3 Achieved", raceProgress, "V3")
+        addToggle("V4 Achieved", raceProgress, "V4")
+
+    elseif name == "Sea Events" then
+        addLabel("SEA EVENT TRACKER")
+
+        for _, event in ipairs(events) do
+            addToggle(event, eventStates, event)
+        end
+
+        addLabel("BOAT SPEED: " .. boatSpeed)
+
+        addButton("Decrease Speed -10", function()
+            boatSpeed = math.max(0, boatSpeed - 10)
+            openTab("Sea Events")
+        end)
+
+        addButton("Increase Speed +10", function()
+            boatSpeed = math.min(350, boatSpeed + 10)
+            openTab("Sea Events")
+        end)
+
+        addButton("Reset Speed to 250", function()
+            boatSpeed = 250
+            openTab("Sea Events")
+        end)
+
+    elseif name == "ESP" then
+        addLabel("DISPLAY PREFERENCES")
+
+        for _, key in ipairs({"Player", "Fruit", "Berry", "Island"}) do
+            addToggle(key .. " Display", espStates, key)
+        end
+
+    elseif name == "Settings" then
+        addLabel("GUI FORMAT")
+
+        for _, format in ipairs({
+            "PC Classic", "Mobile", "PC Wide"
+        }) do
+            local button = addButton(
+                format .. (currentFormat == format and " [SELECTED]" or ""),
+                function()
+                    setFormat(format)
+                    openTab("Settings")
+                end
+            )
+
+            if currentFormat == format then
+                button.BackgroundColor3 = accent
+            end
+        end
+
+        addLabel("COLOR THEME")
+
+        for _, themeName in ipairs({
+            "Purple", "Blue", "Green", "Red", "Gold"
+        }) do
+            local button = addButton(themeName, function()
+                currentTheme = themeName
+                accent = themes[themeName]
+                outline.Color = accent
+                pageTitle.TextColor3 = accent
+                openTab("Settings")
+            end)
+
+            if currentTheme == themeName then
+                button.BackgroundColor3 = accent
+            end
+        end
+
+        addLabel("CURRENT FORMAT: " .. currentFormat)
+        addLabel("CURRENT THEME: " .. currentTheme)
+
+    elseif name == "Teleport" then
+        addLabel("ISLAND REFERENCE")
+        addLabel("Island teleport is not connected.")
+        addLabel("SERVER EVENT REFERENCE")
+
+        for _, event in ipairs(events) do
+            addLabel(event)
+        end
+
+        for _, boss in ipairs(bosses) do
+            addLabel(boss)
+        end
+
+    elseif name == "Boss Finder" then
+        addLabel("BOSS TRACKER")
+
+        for _, boss in ipairs(bosses) do
+            addToggle(boss .. " encountered", bossStates, boss)
+        end
+
+    elseif name == "Buy" then
+        addLabel("FIGHTING STYLE TRACKER")
+
+        for _, style in ipairs(fightingStyles) do
+            addToggle(style .. " unlocked", styleStates, style)
+        end
+
+    elseif name == "Chest Finder" then
+        addLabel("CHEST COLLECTION TRACKER")
+        addLabel("Record your chest collection progress.")
+
+    elseif name == "Auto Quest" then
+        addLabel("QUEST TRACKER")
+        addLabel("Use this page to record quest progress.")
+
+    elseif name == "Auto Stats" then
+        addLabel("STAT PLANNER")
+
+        for _, stat in ipairs({
+            "Melee", "Defense", "Sword", "Gun", "Blox Fruit"
+        }) do
+            addLabel(stat .. " - Planned allocation")
+        end
+
+    elseif name == "Auto Farm" then
+        addLabel("FARM PROGRESS TRACKER")
+        addLabel("Automation is not implemented.")
+
+    elseif name == "PVP" then
+        addLabel("PVP TRACKER")
+        addLabel("Record your PVP goals and progress.")
+
+    elseif name == "Player Hunter" then
+        addLabel("PLAYER SESSION NOTES")
+        addLabel("Player tracking automation is not implemented.")
+
+    elseif name == "MISC" then
+        addLabel("EXTRA OPTIONS")
+
+        addButton("Refresh Current Page", function()
+            openTab("MISC")
+        end)
+    end
+end
+
+--==================================================
+-- NAVIGATION BUTTONS
+--==================================================
+
+for index, name in ipairs(tabs) do
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, 0, 0, 38)
+    button.LayoutOrder = index
+    button.BackgroundColor3 = dark
+    button.Text = name
+    button.TextColor3 = white
+    button.Font = Enum.Font.GothamSemibold
+    button.TextSize = 12
+    button.Parent = sidebar
+
+    Instance.new("UICorner", button).CornerRadius =
+        UDim.new(0, 7)
+
+    button.MouseButton1Click:Connect(function()
+        openTab(name)
+
+        for _, other in ipairs(sidebar:GetChildren()) do
+            if other:IsA("TextButton") then
+                other.BackgroundColor3 = dark
+            end
+        end
+
+        button.BackgroundColor3 = accent
+    end)
+end
+
+--==================================================
+-- MINIMIZE AND CLOSE
+--==================================================
+
+local minimized = false
+
+minimizeButton.MouseButton1Click:Connect(function()
+    minimized = not minimized
+
+    sidebar.Visible = not minimized
+    content.Visible = not minimized
+
+    if minimized then
+        main.Size = UDim2.new(main.Size.X.Scale, 0, 0, 48)
+    else
+        setFormat(currentFormat)
+    end
+end)
+
+closeButton.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+--==================================================
+-- START HUB
+--==================================================
+
+setFormat("PC Classic")
+openTab("Main")
+
+print("VYNEX HUB V3 loaded successfully")
+
